@@ -23,30 +23,69 @@ description: 适用于知乎（zhihu）站内搜索、知乎热榜、全网搜�
 
 官方文档：`https://developer.zhihu.com/docs?key=authorization`（SPA 页面，若无法抓取则直接取 JSON：`curl -L 'https://developer.zhihu.com/console/api/v2/docs'`）。
 
-完整的参数表、响应字段、错误码、curl 示例和 MCP 接入细节见 `references/official-api.md`。
+API 概览见 `references/official-api.md`，各端点详情见对应 reference（`zhihu-search.md`、`hot-list.md`、`global-search.md`、`zhida.md`），MCP 见 `references/mcp.md`。
+
+## Quick Start
+
+脚本位于 `scripts/`，Python stdlib-only，无外部依赖。设置 `ZHIHU_ACCESS_SECRET` 后直接调用：
+
+```bash
+# 知乎搜索
+python3 scripts/zhihu-search.py '{"query":"RAG 评测","count":5}'
+
+# 热榜
+python3 scripts/hot-list.py '{"limit":10}'
+
+# 全网搜索
+python3 scripts/global-search.py '{"query":"人工智能","count":5,"search_db":"all"}'
+
+# 直答
+python3 scripts/zhida.py '{"model":"zhida-fast-1p5","messages":[{"role":"user","content":"如何理解 rave 文化"}]}'
+```
+
+所有脚本输出归一化的 JSON，错误以 `{"error":"...","exit_code":1}` 格式输出。
+
+**优先使用脚本而非 raw curl**——脚本自动处理鉴权、参数校验、超时和输出归一化，比直接调 API 更可靠。需要 raw curl 时参考各端点 reference。
 
 ## Core Decision
 
-| 需求 | 端点 | 说明 |
+| 需求 | 方式 | 说明 |
 | --- | --- | --- |
-| 知乎站内搜索 | `zhihu_search` | 搜问题、回答、文章 |
-| 知乎热榜 | `hot_list` | 当前热门话题 |
-| 全网搜索 | `global_search` | 通用网页搜索；**不要**用 `host=="zhihu.com"` 过滤——官方明确应使用 `zhihu_search` |
-| 直答生成 | `zhida` | 知乎直答模型回答 |
-| MCP 接入 | 官方 MCP 端点 | 参考 `references/official-api.md` |
-| Shell/脚本调用 | REST 端点 | 参考 `references/official-api.md` |
+| 知乎站内搜索 | `scripts/zhihu-search.py` | 搜问题、回答、文章 → `references/zhihu-search.md` |
+| 知乎热榜 | `scripts/hot-list.py` | 当前热门话题 → `references/hot-list.md` |
+| 全网搜索 | `scripts/global-search.py` | 通用网页搜索 → `references/global-search.md` |
+| 直答生成 | `scripts/zhida.py` | 知乎直答模型 → `references/zhida.md` |
+| MCP 接入 | 官方 MCP 端点 | → `references/mcp.md` |
 
 ## Auth
 
 所有接口都需要知乎开放平台的 Access Secret（从 `https://developer.zhihu.com/profile` 获取）：
 
 ```text
-Authorization: Bearer <your_access_secret>
+Authorization: Bearer <your_...ret>
 X-Request-Timestamp: <unix_seconds>
 Content-Type: application/json
 ```
 
-Credential 查找顺序：
+### 必需环境变量
+
+| 变量 | 说明 |
+| --- | --- |
+| `ZHIHU_ACCESS_SECRET` | Bearer auth token |
+
+### 可选环境变量
+
+| 变量 | 默认值 | 说明 |
+| --- | --- | --- |
+| `ZHIHU_OPENAPI_BASE_URL` | `https://developer.zhihu.com` | 所有端点的基础 URL |
+| `ZHIHU_ZHIHU_SEARCH_URL` | — | 覆盖 zhihu_search 端点 |
+| `ZHIHU_HOT_LIST_URL` | — | 覆盖 hot_list 端点 |
+| `ZHIHU_GLOBAL_SEARCH_URL` | — | 覆盖 global_search 端点 |
+| `ZHIHU_ZHIDA_URL` | — | 覆盖 zhida 端点 |
+
+单端点 URL 覆盖优先于 `ZHIHU_OPENAPI_BASE_URL`。
+
+### Credential 查找顺序
 
 1. 当前进程环境变量 `ZHIHU_ACCESS_SECRET`
 2. Skill 本地 `.env`：`<skill-dir>/.env`（格式：`ZHIHU_ACCESS_SECRET=***`，`chmod 600`，不入 git）
@@ -70,4 +109,4 @@ Credential 查找顺序：
 | `30001` | 频率限制 | 减少请求或等待 |
 | 文档页不可读 | 无法抓取 SPA | fetch `/console/api/v2/docs` |
 
-完整参数、响应字段、错误码和 curl 示例见 `references/official-api.md`。
+各端点详情见对应 reference：`references/zhihu-search.md`、`references/hot-list.md`、`references/global-search.md`、`references/zhida.md`，概览见 `references/official-api.md`。
