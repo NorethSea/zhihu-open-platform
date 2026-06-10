@@ -16,6 +16,26 @@ DEFAULT_BASE_URL = "https://developer.zhihu.com"
 REQUEST_TIMEOUT_SECONDS = 5
 
 
+def load_skill_env() -> None:
+    """Load .env from skill directory if ZHIHU_ACCESS_SECRET is not set."""
+    if os.getenv("ZHIHU_ACCESS_SECRET", "").strip():
+        return
+    skill_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    env_path = os.path.join(skill_dir, ".env")
+    if not os.path.isfile(env_path):
+        return
+    with open(env_path) as f:
+        for line in f:
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, _, val = line.partition("=")
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and val and key not in os.environ:
+                os.environ[key] = val
+
+
 def print_usage() -> None:
     print(
         "Usage:\n"
@@ -154,6 +174,7 @@ def normalize_items(api_resp: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def main() -> None:
+    load_skill_env()
     if len(sys.argv) >= 2 and sys.argv[1] in {"-h", "--help"}:
         print_usage()
         return

@@ -43,7 +43,7 @@ python3 scripts/global-search.py '{"query":"人工智能","count":5,"search_db":
 python3 scripts/zhida.py '{"model":"zhida-fast-1p5","messages":[{"role":"user","content":"如何理解 rave 文化"}]}'
 ```
 
-所有脚本输出归一化的 JSON，错误以 `{"error":"...","exit_code":1}` 格式输出。
+所有脚本输出归一化的 JSON，错误以 `{"error":"...","exit_code":1}` 格式输出。脚本启动时自动加载 `<skill-dir>/.env`，无需手动 `export`。
 
 **优先使用脚本而非 raw curl**——脚本自动处理鉴权、参数校验、超时和输出归一化，比直接调 API 更可靠。需要 raw curl 时参考各端点 reference。
 
