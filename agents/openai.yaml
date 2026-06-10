@@ -1,0 +1,6 @@
+interface:
+  display_name: "Zhihu Open Platform"
+  short_description: "知乎官方搜索、热榜、直答与 MCP 接入"
+  default_prompt: "Use $zhihu-open-platform to search Zhihu official results for this topic."
+policy:
+  allow_implicit_invocation: true
